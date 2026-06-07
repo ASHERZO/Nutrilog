@@ -1,0 +1,1620 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#060d08">
+<title>NutriLog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060d08;
+  --surface: #0e1a10;
+  --surface2: #172019;
+  --surface3: #1f2d22;
+  --border: rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --text: #e6ede7;
+  --text2: #8a9e8c;
+  --text3: #4a5e4c;
+  --green: #4ade80;
+  --green2: #22c55e;
+  --amber: #f59e0b;
+  --amber2: #fbbf24;
+  --red: #f87171;
+  --blue: #60a5fa;
+  --teal: #2dd4bf;
+  --orange: #fb923c;
+  --serif: 'Playfair Display', serif;
+  --sans: 'DM Sans', sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-weight:300;min-height:100vh;max-width:480px;margin:0 auto;padding:0 0 100px;}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 14px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:10;}
+.nav-logo{font-family:var(--serif);font-size:21px;color:var(--text);letter-spacing:-0.01em;}
+.nav-logo em{color:var(--green);font-style:italic;}
+.nav-sub{font-size:11px;color:var(--text3);}
+
+/* PAGES */
+.page{display:none;padding:20px;}
+.page.active{display:block;}
+
+/* BUTTONS */
+.btn{width:100%;padding:14px;border:none;border-radius:12px;font-family:var(--sans);font-size:15px;font-weight:500;cursor:pointer;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:8px;}
+.btn-primary{background:var(--green2);color:#060d08;}
+.btn-primary:hover{background:var(--green);}
+.btn-primary:disabled{opacity:0.35;cursor:not-allowed;}
+.btn-secondary{background:transparent;color:var(--text2);border:1px solid var(--border2);margin-top:10px;}
+.btn-secondary:hover{color:var(--text);background:var(--surface);}
+.btn-amber{background:rgba(245,158,11,0.15);color:var(--amber);border:1px solid rgba(245,158,11,0.25);}
+.btn-amber:hover{background:rgba(245,158,11,0.25);}
+.btn-sm{width:auto;padding:7px 14px;font-size:13px;border-radius:8px;}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:12px;}
+.card-title{font-size:11px;font-weight:500;letter-spacing:0.07em;color:var(--text3);text-transform:uppercase;margin-bottom:10px;}
+.card-green{border-color:rgba(74,222,128,0.2);background:rgba(74,222,128,0.04);}
+.card-amber{border-color:rgba(245,158,11,0.2);background:rgba(245,158,11,0.04);}
+
+/* FORM ELEMENTS */
+.label{font-size:12px;color:var(--text2);margin-bottom:5px;display:block;}
+.input{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;}
+.input:focus{border-color:var(--green2);}
+.select{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;appearance:none;cursor:pointer;}
+.select:focus{border-color:var(--green2);}
+.field{margin-bottom:14px;}
+
+/* PILLS */
+.pill-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;}
+.pill{padding:6px 13px;border-radius:20px;font-size:12px;font-weight:400;border:1px solid var(--border2);background:var(--surface2);color:var(--text2);cursor:pointer;transition:all 0.18s;}
+.pill.active{background:rgba(74,222,128,0.15);border-color:rgba(74,222,128,0.4);color:var(--green);}
+.pill-amber.active{background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:var(--amber);}
+
+/* TAGS */
+.tag{padding:3px 9px;border-radius:20px;font-size:11px;}
+.tag-green{background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.2);}
+.tag-amber{background:rgba(245,158,11,0.1);color:var(--amber);border:1px solid rgba(245,158,11,0.2);}
+.tag-red{background:rgba(248,113,113,0.1);color:var(--red);border:1px solid rgba(248,113,113,0.2);}
+.tag-blue{background:rgba(96,165,250,0.1);color:var(--blue);border:1px solid rgba(96,165,250,0.2);}
+.tag-teal{background:rgba(45,212,191,0.1);color:var(--teal);border:1px solid rgba(45,212,191,0.2);}
+
+/* MACRO BAR */
+.macro-bar-wrap{margin:6px 0;}
+.macro-bar-label{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-bottom:3px;}
+.macro-bar-label span:last-child{color:var(--text2);}
+.macro-bar-track{height:5px;background:var(--surface3);border-radius:3px;overflow:hidden;}
+.macro-bar-fill{height:100%;border-radius:3px;transition:width 0.8s ease;}
+
+/* SCORE STARS */
+.stars{display:flex;gap:4px;}
+.star{font-size:20px;cursor:pointer;color:var(--text3);transition:color 0.15s;}
+.star.active{color:var(--amber);}
+.star:hover{color:var(--amber2);}
+
+/* VOICE BTN */
+.voice-row{display:flex;gap:10px;align-items:flex-start;margin-top:8px;}
+.voice-btn{width:44px;height:44px;border-radius:50%;background:var(--surface2);border:1.5px solid var(--border2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;transition:all 0.2s;}
+.voice-btn.recording{border-color:var(--red);background:rgba(248,113,113,0.1);animation:voicepulse 1.4s infinite;}
+@keyframes voicepulse{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,0.3);}50%{box-shadow:0 0 0 10px rgba(248,113,113,0);}}
+.voice-input-wrap{flex:1;position:relative;}
+.voice-textarea{width:100%;padding:10px 14px;background:var(--surface2);border:1px solid var(--border2);border-radius:8px;color:var(--text);font-family:var(--sans);font-size:13px;resize:none;outline:none;min-height:60px;line-height:1.5;}
+.voice-textarea:focus{border-color:var(--green2);}
+.voice-hint{font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* LOADING */
+.loading-card{background:var(--surface);border:1px solid var(--border);border-radius:16px;padding:32px 20px;text-align:center;margin-bottom:16px;}
+.spinner{width:34px;height:34px;border:2px solid var(--border2);border-top-color:var(--green2);border-radius:50%;animation:spin 0.7s linear infinite;margin:0 auto 16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:14px;color:var(--text2);}
+.loading-step{font-size:12px;color:var(--text3);margin-top:5px;}
+
+/* RECIPE RESULT */
+.recipe-header{margin-bottom:16px;}
+.recipe-title{font-family:var(--serif);font-size:22px;line-height:1.3;color:var(--text);margin-bottom:6px;}
+.recipe-desc{font-size:14px;color:var(--text2);line-height:1.6;}
+.recipe-meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+.kcal-big{font-family:var(--serif);font-size:36px;color:var(--green);line-height:1;}
+.kcal-label{font-size:11px;color:var(--text3);margin-top:2px;}
+.ingredient-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--border);}
+.ingredient-row:last-child{border-bottom:none;}
+.ingredient-name{font-size:14px;color:var(--text);}
+.ingredient-amount{font-size:13px;color:var(--text2);}
+.ingredient-kcal{font-size:12px;color:var(--text3);}
+
+/* COST BOX */
+.cost-box{background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:11px 14px;display:flex;justify-content:space-between;align-items:center;margin:12px 0;}
+.cost-label{font-size:12px;color:var(--amber);}
+.cost-val{font-family:var(--serif);font-size:20px;color:var(--amber);}
+
+/* TAGES-PROGRESS */
+.day-progress{background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 14px;margin-bottom:14px;}
+.day-prog-label{font-size:11px;color:var(--text3);margin-bottom:6px;}
+.day-prog-bar{height:6px;background:var(--surface3);border-radius:3px;overflow:hidden;}
+.day-prog-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green2),var(--green));transition:width 0.6s ease;}
+.day-prog-over{background:linear-gradient(90deg,var(--amber),var(--red));}
+.day-prog-nums{display:flex;justify-content:space-between;font-size:11px;color:var(--text3);margin-top:4px;}
+
+/* FEEDBACK PILLS (reject) */
+.feedback-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0;}
+.feedback-pill{padding:9px 10px;background:var(--surface2);border:1px solid var(--border2);border-radius:9px;font-size:12px;color:var(--text2);cursor:pointer;text-align:center;transition:all 0.18s;}
+.feedback-pill.active{background:rgba(248,113,113,0.12);border-color:rgba(248,113,113,0.3);color:var(--red);}
+
+/* HISTORY ITEM */
+.history-item{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:13px 15px;margin-bottom:9px;cursor:pointer;transition:border-color 0.2s;}
+.history-item:hover{border-color:var(--border2);}
+.history-item-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:5px;}
+.history-item-title{font-family:var(--serif);font-size:15px;color:var(--text);line-height:1.2;}
+.history-item-meta{font-size:11px;color:var(--text3);margin-top:2px;}
+.history-item-check{width:18px;height:18px;border:1.5px solid var(--border2);border-radius:4px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.15s;}
+.history-item-check.checked{background:var(--green2);border-color:var(--green2);}
+.stars-sm{display:flex;gap:2px;}
+.star-sm{font-size:13px;cursor:pointer;color:var(--text3);}
+.star-sm.active{color:var(--amber);}
+
+/* PROFILE */
+.goal-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:6px;}
+.goal-card{padding:11px 12px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;transition:all 0.18s;}
+.goal-card.active{background:rgba(74,222,128,0.1);border-color:rgba(74,222,128,0.35);}
+.goal-card-name{font-size:13px;color:var(--text);font-weight:400;}
+.goal-card-sub{font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4;}
+.style-card{padding:10px 12px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:10px;cursor:pointer;transition:all 0.18s;margin-bottom:6px;}
+.style-card.active{background:rgba(74,222,128,0.08);border-color:rgba(74,222,128,0.3);}
+.style-card.recommended{border-color:rgba(245,158,11,0.35);background:rgba(245,158,11,0.05);}
+.style-card.recommended.active{background:rgba(74,222,128,0.08);border-color:rgba(74,222,128,0.3);}
+.style-rec-badge{font-size:10px;color:var(--amber);font-weight:500;margin-bottom:3px;}
+.style-name{font-size:13px;color:var(--text);font-weight:400;}
+.style-macro{font-size:11px;color:var(--text3);margin-top:1px;}
+.style-desc{font-size:11px;color:var(--text2);margin-top:4px;line-height:1.5;display:none;}
+.style-card.active .style-desc{display:block;}
+
+/* LIKES SECTION */
+.like-tags{display:flex;flex-wrap:wrap;gap:5px;min-height:32px;margin-top:6px;}
+.like-tag{padding:4px 10px;border-radius:20px;font-size:12px;background:rgba(74,222,128,0.1);color:var(--green);border:1px solid rgba(74,222,128,0.2);display:flex;align-items:center;gap:5px;}
+.like-tag .rm{cursor:pointer;opacity:0.6;font-size:10px;}
+.like-tag .rm:hover{opacity:1;}
+.dislike-tag{background:rgba(248,113,113,0.1);color:var(--red);border-color:rgba(248,113,113,0.2);}
+
+/* SETTINGS */
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text2);}
+.settings-val{font-size:12px;color:var(--text3);}
+.settings-action{padding:8px 14px;background:var(--surface);border:1px solid var(--border2);border-radius:8px;color:var(--text2);font-family:var(--sans);font-size:13px;cursor:pointer;transition:all 0.2s;}
+.settings-action:hover{color:var(--text);background:var(--surface2);}
+.danger{color:var(--red)!important;border-color:rgba(248,113,113,0.3)!important;}
+.import-area{border:1.5px dashed var(--border2);border-radius:12px;padding:24px 20px;text-align:center;cursor:pointer;transition:border-color 0.2s;margin-top:10px;}
+.import-area:hover{border-color:var(--green2);}
+.import-area-text{font-size:13px;color:var(--text3);line-height:1.6;}
+#import-file{display:none;}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:50;display:flex;align-items:flex-end;opacity:0;transition:opacity 0.25s;pointer-events:none;}
+.modal-overlay.open{opacity:1;pointer-events:all;}
+.modal-sheet{background:var(--surface);border-radius:20px 20px 0 0;padding:18px 18px 56px;width:100%;max-height:90vh;overflow-y:auto;transform:translateY(100%);transition:transform 0.3s cubic-bezier(0.32,0.72,0,1);}
+.modal-overlay.open .modal-sheet{transform:translateY(0);}
+.modal-handle{width:34px;height:4px;background:var(--border2);border-radius:2px;margin:0 auto 16px;}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--surface2);border:1px solid var(--border2);color:var(--text);padding:9px 18px;border-radius:20px;font-size:13px;z-index:100;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;}
+.toast.show{opacity:1;}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--bg);border-top:1px solid var(--border);display:flex;z-index:20;}
+.bnav-item{flex:1;padding:9px 0 13px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;background:none;border:none;color:var(--text3);font-family:var(--sans);font-size:10px;transition:color 0.2s;}
+.bnav-item.active{color:var(--green);}
+.bnav-icon{font-size:19px;}
+
+/* DIVIDER */
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.section-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:0.07em;margin-bottom:10px;}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3);font-size:14px;line-height:1.7;}
+
+/* PORTION PICKER */
+.portion-row{display:flex;align-items:center;justify-content:center;gap:16px;margin:14px 0;}
+.portion-btn{width:38px;height:38px;border-radius:50%;background:var(--surface2);border:1px solid var(--border2);color:var(--text);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.portion-val{font-family:var(--serif);font-size:28px;color:var(--text);min-width:40px;text-align:center;}
+
+/* NUTRIENT GRID */
+.nutrient-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:12px 0;}
+.nutrient-cell{background:var(--surface2);border-radius:10px;padding:9px 6px;text-align:center;}
+.nutrient-val{font-family:var(--serif);font-size:16px;color:var(--text);}
+.nutrient-label{font-size:10px;color:var(--text3);margin-top:2px;}
+.nutrient-cell.prot .nutrient-val{color:var(--blue);}
+.nutrient-cell.fat .nutrient-val{color:var(--amber);}
+.nutrient-cell.carb .nutrient-val{color:var(--orange);}
+.nutrient-cell.fib .nutrient-val{color:var(--teal);}
+
+/* SHOPPING LIST */
+.shop-category{font-size:11px;color:var(--green);font-weight:500;letter-spacing:0.06em;text-transform:uppercase;margin:12px 0 5px;}
+.shop-item{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);}
+.shop-item:last-child{border-bottom:none;}
+.shop-check{width:20px;height:20px;border:1.5px solid var(--border2);border-radius:5px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;transition:all 0.15s;}
+.shop-check.checked{background:var(--green2);border-color:var(--green2);color:#060d08;}
+.shop-item-name{flex:1;font-size:14px;color:var(--text);}
+.shop-item-amount{font-size:12px;color:var(--text3);}
+.shop-checked-item .shop-item-name{text-decoration:line-through;color:var(--text3);}
+
+/* CALORIE RING */
+.kcal-context{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:12px;}
+.tdee-hint{font-size:11px;color:var(--text3);line-height:1.5;}
+
+/* WEEKLY BAR */
+.weekly-item{background:var(--surface);border:1px solid var(--border2);border-left:3px solid var(--green2);border-radius:10px;padding:11px 14px;margin-bottom:8px;font-size:13px;color:var(--text2);line-height:1.6;}
+.weekly-item strong{color:var(--text);}
+
+/* Slider */
+.slider-row{display:flex;align-items:center;gap:12px;}
+.slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:var(--surface3);outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--green2);cursor:pointer;}
+.slider-val{font-size:14px;color:var(--green);font-weight:500;min-width:24px;text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">nutri<em>log</em></div>
+  <div class="nav-sub" id="nav-date"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: REZEPT
+═══════════════════════════════════════════════ -->
+<div id="page-rezept" class="page active">
+
+  <!-- SETUP (API Key fehlt) -->
+  <div id="setup-section" style="display:none">
+    <div style="font-family:var(--serif);font-size:22px;margin-bottom:6px;">API Key einrichten</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:18px;line-height:1.6;">Dein Key wird nur lokal auf diesem Gerät gespeichert — niemals auf einem Server.</div>
+    <div class="card">
+      <label class="label">OpenAI API Key</label>
+      <input class="input" type="password" id="key-openai" placeholder="sk-...">
+      <div style="font-size:11px;color:var(--text3);margin-top:6px;">Findest du auf platform.openai.com → API Keys</div>
+    </div>
+    <button class="btn btn-primary" onclick="saveKey()">Key speichern & starten</button>
+  </div>
+
+  <!-- PROFIL FEHLT -->
+  <div id="profile-missing-section" style="display:none">
+    <div class="card card-amber">
+      <div class="card-title" style="color:var(--amber)">Stammdaten fehlen</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.6;margin-bottom:12px;">Bitte erst dein Profil anlegen — damit NutriLog passende Kalorien und Makros berechnen kann.</div>
+      <button class="btn btn-amber" onclick="showPage('profil',document.querySelectorAll('.bnav-item')[2])">Zum Profil →</button>
+    </div>
+  </div>
+
+  <!-- REZEPT ERSTELLEN -->
+  <div id="recipe-create-section" style="display:none">
+
+    <!-- Tagesziel-Kontext -->
+    <div id="day-progress-bar" style="display:none"></div>
+
+    <!-- Mahlzeit wählen -->
+    <div class="field">
+      <div class="label">Welche Mahlzeit?</div>
+      <div class="pill-row" id="meal-type-pills">
+        <div class="pill active" data-meal="Frühstück" onclick="selectMeal(this)">🌅 Frühstück</div>
+        <div class="pill" data-meal="Mittagessen" onclick="selectMeal(this)">☀️ Mittagessen</div>
+        <div class="pill" data-meal="Abendessen" onclick="selectMeal(this)">🌙 Abendessen</div>
+        <div class="pill" data-meal="Snack" onclick="selectMeal(this)">🍎 Snack</div>
+        <div class="pill" data-meal="Nachspeise" onclick="selectMeal(this)">🍮 Nachspeise</div>
+      </div>
+    </div>
+
+    <!-- Tagesziel berücksichtigen? -->
+    <div class="field" id="day-consider-row" style="display:none">
+      <div class="card" style="padding:12px 14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:13px;color:var(--text)">Tagesziel berücksichtigen?</div>
+            <div style="font-size:11px;color:var(--text3);margin-top:2px;">Restliche Kalorien einbeziehen</div>
+          </div>
+          <label style="position:relative;display:inline-block;width:42px;height:24px;cursor:pointer;">
+            <input type="checkbox" id="day-consider-toggle" style="opacity:0;width:0;height:0;" onchange="toggleDayConsider()">
+            <span id="toggle-track" style="position:absolute;inset:0;background:var(--surface3);border-radius:12px;transition:0.2s;"></span>
+            <span id="toggle-thumb" style="position:absolute;left:3px;top:3px;width:18px;height:18px;background:var(--text3);border-radius:50%;transition:0.2s;"></span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- Kalorienziel -->
+    <div class="field">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+        <div class="label" style="margin:0">Kalorienziel dieser Mahlzeit</div>
+        <div style="font-size:11px;color:var(--text3);">anpassbar</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;">
+        <input type="range" class="slider" id="kcal-slider" min="100" max="1200" step="25" value="500" oninput="updateKcalDisplay()">
+        <div style="font-family:var(--serif);font-size:20px;color:var(--green);min-width:64px;text-align:right;" id="kcal-display">500 kcal</div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;" id="kcal-hint"></div>
+    </div>
+
+    <!-- Küche -->
+    <div class="field">
+      <div class="label">Küchenstil</div>
+      <select class="select" id="cuisine-select">
+        <option value="Deutsch/Europäisch">🇩🇪 Deutsch / Europäisch</option>
+        <option value="Mediterran">🫒 Mediterran</option>
+        <option value="Asiatisch">🥢 Asiatisch</option>
+        <option value="Mexikanisch/Lateinamerikanisch">🌮 Mexikanisch</option>
+        <option value="Gemischt/International">🌍 International / gemischt</option>
+      </select>
+    </div>
+
+    <button class="btn btn-primary" id="gen-btn" onclick="generateRecipe()">✦ Rezept generieren</button>
+  </div>
+
+  <!-- LOADING -->
+  <div id="loading-section" style="display:none">
+    <div class="loading-card">
+      <div class="spinner"></div>
+      <div class="loading-text">Rezept wird erstellt</div>
+      <div class="loading-step" id="loading-step">KI denkt nach...</div>
+    </div>
+  </div>
+
+  <!-- REZEPT ERGEBNIS -->
+  <div id="result-section" style="display:none"></div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: VERLAUF
+═══════════════════════════════════════════════ -->
+<div id="page-verlauf" class="page">
+  <div id="verlauf-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: PROFIL
+═══════════════════════════════════════════════ -->
+<div id="page-profil" class="page">
+  <div style="font-family:var(--serif);font-size:22px;margin-bottom:4px;">Mein Profil</div>
+  <div style="font-size:13px;color:var(--text2);margin-bottom:20px;">Stammdaten für persönliche Kalorien- & Makroberechnung</div>
+
+  <!-- Körperdaten -->
+  <div class="card">
+    <div class="card-title">Körperdaten</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="field" style="margin:0">
+        <label class="label">Alter</label>
+        <input class="input" type="number" id="p-age" placeholder="28" min="10" max="99">
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">Größe (cm)</label>
+        <input class="input" type="number" id="p-height" placeholder="175" min="100" max="250">
+      </div>
+      <div class="field" style="margin:0">
+        <label class="label">Gewicht (kg)</label>
+        <input class="input" type="number" id="p-weight" placeholder="72" min="30" max="300">
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px;margin-bottom:0">
+      <label class="label">Geschlecht</label>
+      <div class="pill-row">
+        <div class="pill" id="sex-m" onclick="selectSex('m')">♂ Männlich</div>
+        <div class="pill" id="sex-f" onclick="selectSex('w')">♀ Weiblich</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sport -->
+  <div class="card">
+    <div class="card-title">Aktivität</div>
+    <label class="label">Sport / Woche</label>
+    <div class="slider-row">
+      <span style="font-size:11px;color:var(--text3);">0×</span>
+      <input type="range" class="slider" id="p-sport" min="0" max="7" step="1" value="3" oninput="updateSportDisplay()">
+      <span style="font-size:11px;color:var(--text3);">7×</span>
+      <div class="slider-val" id="sport-display">3×</div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:6px;" id="sport-hint"></div>
+  </div>
+
+  <!-- Ernährungsziel -->
+  <div class="card">
+    <div class="card-title">Ernährungsziel</div>
+    <div class="goal-grid" id="goal-grid">
+      <div class="goal-card" data-goal="Gewicht reduzieren" onclick="selectGoal(this)">
+        <div class="goal-card-name">Gewicht reduzieren</div>
+        <div class="goal-card-sub">Kaloriendefizit, Fettabbau</div>
+      </div>
+      <div class="goal-card" data-goal="Gewicht zunehmen" onclick="selectGoal(this)">
+        <div class="goal-card-name">Gewicht zunehmen</div>
+        <div class="goal-card-sub">Kalorienüberschuss, Masse aufbauen</div>
+      </div>
+      <div class="goal-card" data-goal="Muskelaufbau Lean" onclick="selectGoal(this)">
+        <div class="goal-card-name">Muskelaufbau Lean</div>
+        <div class="goal-card-sub">Langsam & sauber aufbauen</div>
+      </div>
+      <div class="goal-card" data-goal="Muskelaufbau Bulk" onclick="selectGoal(this)">
+        <div class="goal-card-name">Muskelaufbau Bulk</div>
+        <div class="goal-card-sub">Maximaler Aufbau mit Überschuss</div>
+      </div>
+      <div class="goal-card" data-goal="Ausgewogen" onclick="selectGoal(this)">
+        <div class="goal-card-name">Ausgewogen / Halten</div>
+        <div class="goal-card-sub">Gesund ernähren, Gewicht halten</div>
+      </div>
+      <div class="goal-card" data-goal="Sport Performance" onclick="selectGoal(this)">
+        <div class="goal-card-name">Sport Performance</div>
+        <div class="goal-card-sub">Ausdauer & Leistung optimieren</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ernährungsstil -->
+  <div class="card">
+    <div class="card-title">Ernährungsstil</div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">⭐ = empfohlen für dein Ziel</div>
+    <div id="style-list"></div>
+  </div>
+
+  <!-- Mag ich -->
+  <div class="card">
+    <div class="card-title" style="color:var(--green)">✓ Mag ich gerne</div>
+    <div class="voice-row">
+      <button class="voice-btn" id="like-mic" onclick="toggleVoice('like')">🎙</button>
+      <div class="voice-input-wrap">
+        <textarea class="voice-textarea" id="like-text" placeholder="Tippe oder sprich Lebensmittel die du magst..." rows="2"></textarea>
+        <div class="voice-hint">Oder per Mikrofon einsprechen → wird automatisch extrahiert</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:auto;" onclick="saveLikes()">Hinzufügen</button>
+    <div class="like-tags" id="like-tags"></div>
+  </div>
+
+  <!-- Mag ich nicht -->
+  <div class="card">
+    <div class="card-title" style="color:var(--red)">✗ Mag ich nicht</div>
+    <div class="voice-row">
+      <button class="voice-btn" id="dislike-mic" onclick="toggleVoice('dislike')">🎙</button>
+      <div class="voice-input-wrap">
+        <textarea class="voice-textarea" id="dislike-text" placeholder="Tippe oder sprich Lebensmittel die du nicht magst..." rows="2"></textarea>
+        <div class="voice-hint">Oder per Mikrofon einsprechen → wird automatisch extrahiert</div>
+      </div>
+    </div>
+    <button class="btn btn-secondary btn-sm" style="margin-top:8px;width:auto;" onclick="saveDislikes()">Hinzufügen</button>
+    <div class="like-tags" id="dislike-tags"></div>
+  </div>
+
+  <!-- TDEE Preview -->
+  <div class="card" id="tdee-card" style="display:none">
+    <div class="card-title">Berechneter Tagesbedarf</div>
+    <div style="display:flex;align-items:flex-end;gap:16px;">
+      <div>
+        <div class="kcal-big" id="tdee-display">–</div>
+        <div class="kcal-label">kcal / Tag (TDEE)</div>
+      </div>
+      <div style="font-size:12px;color:var(--text3);line-height:1.6;" id="tdee-breakdown"></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-top:10px;">Mifflin-St-Jeor Formel · Anpassung für Ernährungsziel wird bei Rezeptgenerierung einberechnet</div>
+  </div>
+
+  <button class="btn btn-primary" onclick="saveProfile()">Profil speichern</button>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     PAGE: EINSTELLUNGEN
+═══════════════════════════════════════════════ -->
+<div id="page-einstellungen" class="page">
+  <div style="font-family:var(--serif);font-size:22px;margin-bottom:20px;">Einstellungen</div>
+
+  <div style="margin-bottom:24px;">
+    <div class="section-title">Backup & Wiederherstellung</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.6;margin-bottom:12px;">Alle Rezepte, dein Profil und Likes/Dislikes als JSON exportieren. Empfehlung: einmal pro Woche.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+      <button class="settings-action" onclick="exportBackup()">⬇ Backup exportieren</button>
+      <button class="settings-action" onclick="document.getElementById('import-file').click()">⬆ Backup importieren</button>
+    </div>
+    <input type="file" id="import-file" accept=".json" onchange="importBackup(event)">
+    <div class="import-area" onclick="document.getElementById('import-file').click()">
+      <div class="import-area-text"><strong>JSON-Datei hier ablegen</strong><br>Bestehende Einträge bleiben erhalten</div>
+    </div>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <div class="section-title">API Key</div>
+    <div class="settings-row"><span>OpenAI Key</span><span class="settings-val" id="s-openai">–</span></div>
+    <button class="settings-action" style="margin-top:10px" onclick="resetKey()">Key neu eingeben</button>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <div class="section-title">Daten</div>
+    <div class="settings-row"><span>Gespeicherte Rezepte</span><span class="settings-val" id="s-count">0</span></div>
+    <div class="settings-row"><span>Letztes Backup</span><span class="settings-val" id="s-lastbackup">Noch keins</span></div>
+    <button class="settings-action danger" style="margin-top:10px" onclick="clearAllData()">Alle Daten löschen</button>
+  </div>
+
+  <div style="margin-bottom:24px;">
+    <div class="section-title">Datenschutz</div>
+    <div style="font-size:13px;color:var(--text2);line-height:1.7;">Alle Rezepte, Profildaten und Vorlieben bleiben auf diesem Gerät in IndexedDB. Beim Generieren werden nur die notwendigen Daten (Profil, Likes/Dislikes, Mahlzeit-Parameter) an GPT-4o mini via OpenAI gesendet — kein Account-Binding, kein Profil wird bei OpenAI angelegt. Dein API Key liegt ausschließlich in localStorage auf diesem Gerät.</div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════
+     MODALS
+═══════════════════════════════════════════════ -->
+<!-- Recipe Detail Modal -->
+<div class="modal-overlay" id="recipe-modal" onclick="closeModal('recipe-modal',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-recipe-content"></div>
+  </div>
+</div>
+
+<!-- Shopping List Modal -->
+<div class="modal-overlay" id="shop-modal" onclick="closeModal('shop-modal',event)">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div id="modal-shop-content"></div>
+  </div>
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+  <button class="bnav-item active" onclick="showPage('rezept',this)">
+    <span class="bnav-icon">✦</span>Rezept
+  </button>
+  <button class="bnav-item" onclick="showPage('verlauf',this)">
+    <span class="bnav-icon">◈</span>Verlauf
+  </button>
+  <button class="bnav-item" onclick="showPage('profil',this)">
+    <span class="bnav-icon">◎</span>Profil
+  </button>
+  <button class="bnav-item" onclick="showPage('einstellungen',this)">
+    <span class="bnav-icon">⊙</span>Einstellungen
+  </button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// CONFIG
+// ═══════════════════════════════════════════
+const PROXY ='https://tiny-butterfly-f3d4.asherzo.workers.dev'; // ← UPDATE
+
+// ═══════════════════════════════════════════
+// INDEXEDDB
+// ═══════════════════════════════════════════
+let db;
+function openDB() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('nutrilog_v1', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('recipes')) {
+        const s = d.createObjectStore('recipes', { keyPath: 'id', autoIncrement: true });
+        s.createIndex('date', 'date');
+      }
+    };
+    req.onsuccess = e => { db = e.target.result; res(db); };
+    req.onerror = () => rej(req.error);
+  });
+}
+const dbOp = (store, mode, fn) => new Promise((res, rej) => {
+  const tx = db.transaction(store, mode);
+  const s = tx.objectStore(store);
+  const req = fn(s);
+  if (req && req.onsuccess !== undefined) req.onsuccess = e => res(e.target.result);
+  tx.oncomplete = () => { if (!req || req.onsuccess === undefined) res(); };
+  tx.onerror = () => rej(tx.error);
+});
+const dbAdd = entry => dbOp('recipes','readwrite', s => s.add(entry));
+const dbGetAll = () => new Promise((res,rej) => {
+  const tx = db.transaction('recipes','readonly');
+  tx.objectStore('recipes').getAll().onsuccess = e => res(e.target.result);
+  tx.onerror = () => rej(tx.error);
+});
+const dbDelete = id => dbOp('recipes','readwrite', s => s.delete(id));
+const dbClear = () => dbOp('recipes','readwrite', s => s.clear());
+const dbUpdate = entry => dbOp('recipes','readwrite', s => s.put(entry));
+
+// ═══════════════════════════════════════════
+// PROFILE
+// ═══════════════════════════════════════════
+function getProfile() { try { return JSON.parse(localStorage.getItem('nl_profile')||'{}'); } catch{return{};} }
+function getLikes() { try { return JSON.parse(localStorage.getItem('nl_likes')||'[]'); } catch{return[];} }
+function getDislikes() { try { return JSON.parse(localStorage.getItem('nl_dislikes')||'[]'); } catch{return[];} }
+function profileComplete(p) { return p.age && p.height && p.weight && p.sex && p.goal && p.style; }
+
+// Mifflin-St-Jeor BMR + TDEE
+function calcTDEE(p) {
+  if (!profileComplete(p)) return null;
+  const age = +p.age, h = +p.height, w = +p.weight;
+  const bmr = p.sex === 'm'
+    ? 10*w + 6.25*h - 5*age + 5
+    : 10*w + 6.25*h - 5*age - 161;
+  const sport = +p.sport || 3;
+  const factor = [1.2, 1.3, 1.375, 1.4, 1.55, 1.6, 1.725, 1.9][sport] || 1.375;
+  let tdee = Math.round(bmr * factor);
+  const adjustments = {
+    'Gewicht reduzieren': -400,
+    'Gewicht zunehmen': +350,
+    'Muskelaufbau Lean': +200,
+    'Muskelaufbau Bulk': +400,
+    'Ausgewogen': 0,
+    'Sport Performance': +100
+  };
+  const target = tdee + (adjustments[p.goal] || 0);
+  return { bmr: Math.round(bmr), tdee, target };
+}
+
+// Meal kcal distribution
+function getMealKcal(mealType, profile) {
+  const cal = calcTDEE(profile);
+  if (!cal) return 500;
+  const t = cal.target;
+  const dist = {
+    'Frühstück': 0.25,
+    'Mittagessen': 0.35,
+    'Abendessen': 0.30,
+    'Snack': 0.10,
+    'Nachspeise': 0.12
+  };
+  return Math.round((t * (dist[mealType] || 0.3)) / 25) * 25;
+}
+
+// ═══════════════════════════════════════════
+// NUTRITION STYLES DATA
+// ═══════════════════════════════════════════
+const STYLES = [
+  { id:'mediterran', name:'Mediterran', macro:'P: 15–25% · K: 40–55% · F: 25–40%', desc:'Gemüse, Hülsenfrüchte, Vollkorn, Olivenöl, Fisch, Nüsse. Sehr gut für Herzgesundheit belegt.', goals:['Ausgewogen','Gewicht reduzieren','Sport Performance'] },
+  { id:'dash', name:'DASH', macro:'P: 15–25% · K: 50–60% · F: 20–30%', desc:'Viel Obst & Gemüse, Vollkorn, wenig Salz. Stark evidenzbasiert für Herzgesundheit.', goals:['Ausgewogen','Gewicht reduzieren'] },
+  { id:'high-protein', name:'High-Protein ausgewogen', macro:'P: 25–35% · K: 30–45% · F: 20–35%', desc:'1,4–2,0 g Protein/kg KG/Tag. Ideal bei Training und Kaloriendefizit.', goals:['Muskelaufbau Lean','Muskelaufbau Bulk','Gewicht reduzieren'] },
+  { id:'high-protein-lc', name:'High-Protein Low-Carb', macro:'P: 30–40% · K: 10–30% · F: 30–50%', desc:'Effektiv für Fettverlust & Sättigung. Gute Blutzuckerkontrolle.', goals:['Gewicht reduzieren','Muskelaufbau Lean'] },
+  { id:'low-carb', name:'Low-Carb moderat', macro:'P: 20–30% · K: 20–35% · F: 35–50%', desc:'Pragmatischer als Keto, langfristig besser umsetzbar.', goals:['Gewicht reduzieren'] },
+  { id:'keto', name:'Ketogen', macro:'P: 15–25% · K: 5–10% · F: 65–80%', desc:'Sehr niedrig in Kohlenhydraten. Für spezielle Ziele — schwerer langfristig.', goals:[] },
+  { id:'vegetarisch', name:'Vegetarisch ausgewogen', macro:'P: 15–25% · K: 45–60% · F: 20–35%', desc:'Hülsenfrüchte, Eier, Milchprodukte, Tofu, Nüsse als Proteinquellen.', goals:['Ausgewogen'] },
+  { id:'vegan', name:'Vegan ausgewogen', macro:'P: 15–25% · K: 50–65% · F: 20–35%', desc:'Gut geplant sehr gesund. B12, Eisen, Omega-3 beachten.', goals:['Ausgewogen'] },
+  { id:'flexitarisch', name:'Plant-Based / Flexitarisch', macro:'P: 15–25% · K: 45–60% · F: 20–35%', desc:'Überwiegend pflanzlich, flexibel mit Fisch oder magerem Fleisch.', goals:['Ausgewogen','Gewicht reduzieren'] },
+  { id:'sport-highcarb', name:'Sport / Performance High-Carb', macro:'P: 15–25% · K: 50–65% · F: 20–30%', desc:'Optimal für Ausdauertraining. Kohlenhydrate für intensive Leistung.', goals:['Sport Performance'] },
+  { id:'lean-bulk', name:'Muskelaufbau / Lean Bulk', macro:'P: 20–30% · K: 40–55% · F: 20–30%', desc:'1,6–2,2 g Protein/kg KG. Kalorienüberschuss für sauberen Aufbau.', goals:['Muskelaufbau Lean','Muskelaufbau Bulk'] },
+  { id:'low-fat', name:'Low-Fat / Fettarm', macro:'P: 15–25% · K: 55–70% · F: 10–25%', desc:'Effektiv wenn viele unverarbeitete Carbs: Kartoffeln, Vollkorn, Hülsenfrüchte.', goals:[] },
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+let currentMeal = 'Frühstück';
+let currentRecipe = null;
+let voiceRecorder = { active: null, mr: null, chunks: [] };
+let selectedGoal = '';
+let selectedStyle = '';
+let selectedSex = '';
+let dayConsiderEnabled = false;
+
+// ═══════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════
+function showPage(name, btn) {
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='verlauf') renderVerlauf();
+  if (name==='einstellungen') renderEinstellungen();
+  if (name==='profil') renderProfil();
+  if (name==='rezept') renderRezeptPage();
+}
+
+// ═══════════════════════════════════════════
+// RECIPE PAGE RENDER
+// ═══════════════════════════════════════════
+function renderRezeptPage() {
+  const key = localStorage.getItem('nl_openai');
+  const p = getProfile();
+
+  document.getElementById('setup-section').style.display = 'none';
+  document.getElementById('profile-missing-section').style.display = 'none';
+  document.getElementById('recipe-create-section').style.display = 'none';
+  document.getElementById('loading-section').style.display = 'none';
+  document.getElementById('result-section').style.display = 'none';
+
+  if (!key) { document.getElementById('setup-section').style.display = 'block'; return; }
+  if (!profileComplete(p)) { document.getElementById('profile-missing-section').style.display = 'block'; return; }
+
+  document.getElementById('recipe-create-section').style.display = 'block';
+  updateKcalSlider();
+  updateDayProgress();
+}
+
+async function updateDayProgress() {
+  const entries = await dbGetAll();
+  const today = new Date().toDateString();
+  const todayEntries = entries.filter(e => new Date(e.date).toDateString() === today);
+  const dayRow = document.getElementById('day-consider-row');
+  const barEl = document.getElementById('day-progress-bar');
+
+  if (todayEntries.length === 0) {
+    dayRow.style.display = 'none';
+    barEl.style.display = 'none';
+    return;
+  }
+
+  dayRow.style.display = 'block';
+  const p = getProfile();
+  const cal = calcTDEE(p);
+  if (!cal) return;
+  const consumed = todayEntries.reduce((s,e) => s + (e.kcal||0), 0);
+  const pct = Math.min(100, Math.round(consumed / cal.target * 100));
+  const isOver = consumed > cal.target;
+  barEl.style.display = 'block';
+  barEl.innerHTML = `<div class="day-progress">
+    <div class="day-prog-label">Heute: ${consumed} / ${cal.target} kcal (${pct}%)</div>
+    <div class="day-prog-bar"><div class="day-prog-fill${isOver?' day-prog-over':''}" style="width:${pct}%"></div></div>
+    <div class="day-prog-nums"><span>${todayEntries.length} Mahlzeit${todayEntries.length>1?'en':''} heute</span><span>${Math.max(0,cal.target-consumed)} kcal übrig</span></div>
+  </div>`;
+}
+
+function toggleDayConsider() {
+  dayConsiderEnabled = document.getElementById('day-consider-toggle').checked;
+  const track = document.getElementById('toggle-track');
+  const thumb = document.getElementById('toggle-thumb');
+  if (dayConsiderEnabled) {
+    track.style.background = 'var(--green2)';
+    thumb.style.transform = 'translateX(18px)';
+    thumb.style.background = '#fff';
+    updateKcalSlider(true);
+  } else {
+    track.style.background = 'var(--surface3)';
+    thumb.style.transform = 'none';
+    thumb.style.background = 'var(--text3)';
+    updateKcalSlider(false);
+  }
+}
+
+async function updateKcalSlider(useRemaining = false) {
+  const p = getProfile();
+  let suggested = getMealKcal(currentMeal, p);
+
+  if (useRemaining) {
+    const entries = await dbGetAll();
+    const today = new Date().toDateString();
+    const consumed = entries.filter(e => new Date(e.date).toDateString() === today).reduce((s,e) => s+(e.kcal||0), 0);
+    const cal = calcTDEE(p);
+    if (cal) {
+      const remaining = Math.max(100, cal.target - consumed);
+      suggested = Math.round(remaining / 25) * 25;
+    }
+  }
+
+  const slider = document.getElementById('kcal-slider');
+  slider.value = suggested;
+  document.getElementById('kcal-display').textContent = suggested + ' kcal';
+
+  const cal = calcTDEE(p);
+  const hint = document.getElementById('kcal-hint');
+  if (cal) {
+    const pct = Math.round(suggested / cal.target * 100);
+    hint.textContent = `≈ ${pct}% deines Tagesziels (${cal.target} kcal)`;
+  }
+}
+
+function updateKcalDisplay() {
+  const v = document.getElementById('kcal-slider').value;
+  document.getElementById('kcal-display').textContent = v + ' kcal';
+  const p = getProfile();
+  const cal = calcTDEE(p);
+  if (cal) {
+    const hint = document.getElementById('kcal-hint');
+    hint.textContent = `≈ ${Math.round(v/cal.target*100)}% deines Tagesziels (${cal.target} kcal)`;
+  }
+}
+
+function selectMeal(el) {
+  document.querySelectorAll('#meal-type-pills .pill').forEach(p=>p.classList.remove('active'));
+  el.classList.add('active');
+  currentMeal = el.dataset.meal;
+  updateKcalSlider(dayConsiderEnabled);
+}
+
+// ═══════════════════════════════════════════
+// RECIPE GENERATION
+// ═══════════════════════════════════════════
+async function generateRecipe(feedbackContext = '') {
+  const key = localStorage.getItem('nl_openai');
+  const p = getProfile();
+  const kcal = +document.getElementById('kcal-slider').value;
+  const cuisine = document.getElementById('cuisine-select').value;
+
+  document.getElementById('recipe-create-section').style.display = 'none';
+  document.getElementById('loading-section').style.display = 'block';
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('loading-step').textContent = 'KI erstellt dein Rezept...';
+
+  try {
+    // Get recent rated recipes for learning
+    const allEntries = await dbGetAll();
+    const rated = allEntries.filter(e => e.rating).sort((a,b) => new Date(b.date)-new Date(a.date)).slice(0,5);
+    const ratedContext = rated.map(e => `"${e.title}": ${e.rating}★${e.ratingNote ? ' ('+e.ratingNote+')':''}`).join(', ');
+
+    const likes = getLikes();
+    const dislikes = getDislikes();
+
+    const system = `Du bist ein professioneller Ernährungscoach und Koch-Assistent. Erstelle ein einzelnes, leckeres und gesundes Rezept.
+
+NUTZERPROFIL:
+- Alter: ${p.age}, Geschlecht: ${p.sex==='m'?'Männlich':'Weiblich'}, ${p.height}cm, ${p.weight}kg
+- Ernährungsziel: ${p.goal}
+- Ernährungsstil: ${p.style}
+- Sportfrequenz: ${p.sport}×/Woche
+- Lieblingslebensmittel: ${likes.join(', ')||'keine Angabe'}
+- Abneigungen / Allergien: ${dislikes.join(', ')||'keine'}
+- Mahlzeit: ${currentMeal}
+- Kalorienziel: ${kcal} kcal
+- Küchenstil: ${cuisine}
+${ratedContext ? `- Lernfeedback letzte Rezepte: ${ratedContext}` : ''}
+${feedbackContext ? `- Feedback zum letzten Vorschlag (bitte anders machen): ${feedbackContext}` : ''}
+
+Antworte NUR als valides JSON ohne Markdown:
+{
+  "title": "<Rezepttitel>",
+  "description": "<1-2 Sätze Beschreibung warum dieses Rezept zum Profil passt>",
+  "prep_time": "<z.B. 20 Min>",
+  "difficulty": "<Einfach|Mittel|Aufwändig>",
+  "kcal": <Gesamtkalorien als Zahl>,
+  "protein_g": <Protein in Gramm>,
+  "carb_g": <Kohlenhydrate in Gramm>,
+  "fat_g": <Fett in Gramm>,
+  "fiber_g": <Ballaststoffe in Gramm>,
+  "sugar_g": <Zucker in Gramm>,
+  "sat_fat_g": <gesättigte Fettsäuren in Gramm>,
+  "cost_eur": <geschätzte Kosten pro Portion in EUR als Dezimalzahl>,
+  "ingredients": [
+    { "name": "<Zutat>", "amount": "<Menge>", "kcal": <Kalorien dieser Zutat>, "protein_g": <Protein>, "carb_g": <Carbs>, "fat_g": <Fett> }
+  ],
+  "steps": ["<Schritt 1>", "<Schritt 2>"],
+  "shopping_categories": {
+    "<Kategorie z.B. Gemüse>": ["<Zutat mit Menge>"],
+    "<Kategorie z.B. Fleisch & Fisch>": ["<Zutat mit Menge>"]
+  },
+  "nutrition_note": "<optionaler Hinweis auf besondere Nährstoffe oder Vorteile, max 1 Satz>"
+}`;
+
+    const res = await fetch(`${PROXY}?target=openai-chat`, {
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+      body: JSON.stringify({ model:'gpt-4o-mini', messages:[{role:'system',content:system}], max_tokens:900, temperature:0.8 })
+    });
+    if (!res.ok) throw new Error('OpenAI Fehler: ' + res.status);
+    const data = await res.json();
+    const raw = data.choices[0].message.content.trim();
+    let recipe;
+    try { recipe = JSON.parse(raw); }
+    catch { const m = raw.match(/\{[\s\S]*\}/); if(m) recipe=JSON.parse(m[0]); else throw new Error('JSON parse error'); }
+
+    recipe._meal = currentMeal;
+    recipe._kcalTarget = kcal;
+    currentRecipe = recipe;
+
+    document.getElementById('loading-section').style.display = 'none';
+    showRecipeResult(recipe);
+  } catch(e) {
+    document.getElementById('loading-section').style.display = 'none';
+    document.getElementById('recipe-create-section').style.display = 'block';
+    showToast('Fehler: ' + (e.message||'Unbekannter Fehler'));
+    console.error(e);
+  }
+}
+
+// ═══════════════════════════════════════════
+// RECIPE RESULT DISPLAY
+// ═══════════════════════════════════════════
+function showRecipeResult(recipe) {
+  const p = getProfile();
+  const cal = calcTDEE(p);
+  const dayKcal = cal ? cal.target : 2000;
+
+  const macroBar = (label, val, total, color) => {
+    const pct = Math.min(100, Math.round(val/total*100));
+    return `<div class="macro-bar-wrap">
+      <div class="macro-bar-label"><span>${label}</span><span>${val}g &nbsp;·&nbsp; ${pct}% Tagesziel</span></div>
+      <div class="macro-bar-track"><div class="macro-bar-fill" style="width:${pct}%;background:${color}"></div></div>
+    </div>`;
+  };
+
+  const pKcalPct = Math.round(recipe.kcal/dayKcal*100);
+  const ingRows = (recipe.ingredients||[]).map(ing =>
+    `<div class="ingredient-row">
+      <div><div class="ingredient-name">${ing.name}</div><div class="ingredient-kcal">${ing.protein_g}g P · ${ing.carb_g}g K · ${ing.fat_g}g F</div></div>
+      <div style="text-align:right"><div class="ingredient-amount">${ing.amount}</div><div class="ingredient-kcal">${ing.kcal} kcal</div></div>
+    </div>`
+  ).join('');
+
+  const stepsHtml = (recipe.steps||[]).map((s,i) =>
+    `<div style="display:flex;gap:10px;margin-bottom:10px;">
+      <div style="width:22px;height:22px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);flex-shrink:0;margin-top:1px;">${i+1}</div>
+      <div style="font-size:14px;color:var(--text2);line-height:1.6;">${s}</div>
+    </div>`
+  ).join('');
+
+  const el = document.getElementById('result-section');
+  el.innerHTML = `
+    <div class="recipe-header">
+      <div class="recipe-title">${recipe.title}</div>
+      <div class="recipe-desc">${recipe.description}</div>
+      <div class="recipe-meta">
+        <span class="tag tag-green">⏱ ${recipe.prep_time||'–'}</span>
+        <span class="tag tag-blue">${recipe.difficulty||'–'}</span>
+        <span class="tag tag-teal">${recipe._meal}</span>
+      </div>
+    </div>
+
+    <!-- Kalorien & Makros -->
+    <div class="card">
+      <div class="card-title">Nährwerte pro Portion</div>
+      <div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:14px;">
+        <div><div class="kcal-big">${recipe.kcal}</div><div class="kcal-label">kcal</div></div>
+        <div style="font-size:12px;color:var(--text3);text-align:right;">≈ ${pKcalPct}% deines<br>Tagesziels</div>
+      </div>
+      <div class="nutrient-grid">
+        <div class="nutrient-cell prot"><div class="nutrient-val">${recipe.protein_g}g</div><div class="nutrient-label">Protein</div></div>
+        <div class="nutrient-cell carb"><div class="nutrient-val">${recipe.carb_g}g</div><div class="nutrient-label">Kohlenhydr.</div></div>
+        <div class="nutrient-cell fat"><div class="nutrient-val">${recipe.fat_g}g</div><div class="nutrient-label">Fett</div></div>
+        <div class="nutrient-cell fib"><div class="nutrient-val">${recipe.fiber_g||'–'}g</div><div class="nutrient-label">Ballaststoffe</div></div>
+      </div>
+      <!-- Tagesbedarfs-Balken -->
+      ${macroBar('Protein', recipe.protein_g, Math.round(dayKcal*0.25/4), '#60a5fa')}
+      ${macroBar('Kohlenhydrate', recipe.carb_g, Math.round(dayKcal*0.45/4), '#fb923c')}
+      ${macroBar('Fett', recipe.fat_g, Math.round(dayKcal*0.30/9), '#f59e0b')}
+      ${macroBar('Ballaststoffe', recipe.fiber_g||0, 30, '#2dd4bf')}
+      ${recipe.nutrition_note ? `<div style="margin-top:10px;font-size:12px;color:var(--text3);border-top:1px solid var(--border);padding-top:10px;">${recipe.nutrition_note}</div>` : ''}
+    </div>
+
+    <!-- Kosten -->
+    <div class="cost-box">
+      <div class="cost-label">⚖ Geschätzte Kosten / Portion</div>
+      <div class="cost-val">~ ${(recipe.cost_eur||0).toFixed(2)} €</div>
+    </div>
+
+    <!-- Zutaten -->
+    <div class="card">
+      <div class="card-title">Zutaten</div>
+      ${ingRows}
+    </div>
+
+    <!-- Zubereitung -->
+    <div class="card">
+      <div class="card-title">Zubereitung</div>
+      ${stepsHtml}
+    </div>
+
+    <!-- Actions -->
+    <div style="margin-top:4px;">
+      <button class="btn btn-primary" onclick="confirmRecipe()">✓ Rezept speichern</button>
+      <button class="btn btn-secondary" onclick="showRejectFeedback()">✕ Anderen Vorschlag</button>
+    </div>
+
+    <!-- Feedback (reject) -->
+    <div id="reject-feedback" style="display:none;margin-top:14px;">
+      <div class="card-title" style="margin-bottom:8px;">Was hat nicht gepasst?</div>
+      <div class="feedback-grid">
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Zu aufwändig</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Zu wenig Protein</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Zu gesund/fad</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Zu ungesund</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Mehr Fleisch</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Weniger Fleisch</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Andere Küche</div>
+        <div class="feedback-pill" onclick="toggleFeedback(this)">Zu teuer</div>
+      </div>
+      <button class="btn btn-amber" style="margin-top:4px;" onclick="rejectAndRegenerate()">Neu generieren mit Feedback</button>
+    </div>
+  `;
+  el.style.display = 'block';
+}
+
+function showRejectFeedback() {
+  const fb = document.getElementById('reject-feedback');
+  fb.style.display = fb.style.display==='none' ? 'block' : 'none';
+}
+function toggleFeedback(el) { el.classList.toggle('active'); }
+function rejectAndRegenerate() {
+  const selected = [...document.querySelectorAll('.feedback-pill.active')].map(p=>p.textContent);
+  const ctx = selected.length ? selected.join(', ') : '';
+  document.getElementById('result-section').style.display = 'none';
+  document.getElementById('recipe-create-section').style.display = 'block';
+  generateRecipe(ctx);
+}
+
+// ═══════════════════════════════════════════
+// CONFIRM RECIPE → PORTIONS → SHOPPING LIST
+// ═══════════════════════════════════════════
+let pendingPortions = 1;
+function confirmRecipe() {
+  pendingPortions = 1;
+  const modal = document.getElementById('recipe-modal');
+  document.getElementById('modal-recipe-content').innerHTML = `
+    <div style="font-family:var(--serif);font-size:18px;margin-bottom:6px;">Rezept speichern</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:16px;">Für wie viele Portionen möchtest du einkaufen?</div>
+    <div class="portion-row">
+      <button class="portion-btn" onclick="changePortion(-1)">−</button>
+      <div class="portion-val" id="portion-display">1</div>
+      <button class="portion-btn" onclick="changePortion(1)">+</button>
+    </div>
+    <div style="font-size:12px;color:var(--text3);text-align:center;margin-bottom:16px;">Einkaufsliste wird auf ${pendingPortions} Portion${pendingPortions>1?'en':''} angepasst</div>
+    <button class="btn btn-primary" onclick="saveRecipeWithPortions()">✓ Speichern & Einkaufsliste anzeigen</button>
+    <button class="btn btn-secondary" onclick="closeModalDirect('recipe-modal')">Nur speichern</button>
+  `;
+  modal.classList.add('open');
+}
+function changePortion(delta) {
+  pendingPortions = Math.max(1, Math.min(20, pendingPortions + delta));
+  document.getElementById('portion-display').textContent = pendingPortions;
+  const sub = document.querySelector('#modal-recipe-content .portion-row + div');
+  if(sub) sub.textContent = `Einkaufsliste wird auf ${pendingPortions} Portion${pendingPortions>1?'en':''} angepasst`;
+}
+async function saveRecipeWithPortions() {
+  const r = currentRecipe;
+  r.portions = pendingPortions;
+  r.date = new Date().toISOString();
+  r.rating = 0;
+  const shoppingList = buildShoppingList(r, pendingPortions);
+  r.shoppingList = shoppingList;
+  await dbAdd(r);
+  closeModalDirect('recipe-modal');
+  showToast('Rezept gespeichert ✓');
+  showShoppingModal(shoppingList, r.title, pendingPortions);
+  setTimeout(() => {
+    document.getElementById('result-section').style.display = 'none';
+    document.getElementById('recipe-create-section').style.display = 'block';
+    updateDayProgress();
+  }, 300);
+}
+
+function buildShoppingList(recipe, portions) {
+  const cats = recipe.shopping_categories || {};
+  const result = {};
+  for (const [cat, items] of Object.entries(cats)) {
+    result[cat] = items.map(item => ({ name: item, done: false, portions }));
+  }
+  return result;
+}
+
+// ═══════════════════════════════════════════
+// SHOPPING MODAL
+// ═══════════════════════════════════════════
+function showShoppingModal(shoppingList, title, portions) {
+  renderShoppingContent(shoppingList, title, portions);
+  document.getElementById('shop-modal').classList.add('open');
+}
+function renderShoppingContent(shoppingList, title, portions) {
+  let html = `<div style="font-family:var(--serif);font-size:18px;margin-bottom:4px;">Einkaufsliste</div>
+  <div style="font-size:12px;color:var(--text3);margin-bottom:14px;">${title} · ${portions} Portion${portions>1?'en':''}</div>`;
+
+  for (const [cat, items] of Object.entries(shoppingList||{})) {
+    html += `<div class="shop-category">${cat}</div>`;
+    items.forEach((item, i) => {
+      const name = typeof item === 'string' ? item : item.name;
+      const done = typeof item === 'object' && item.done;
+      html += `<div class="shop-item${done?' shop-checked-item':''}" id="shop-item-${cat}-${i}">
+        <div class="shop-check${done?' checked':''}" onclick="toggleShopItem(this,'${cat}',${i})">${done?'✓':''}</div>
+        <div class="shop-item-name">${name}</div>
+      </div>`;
+    });
+  }
+  document.getElementById('modal-shop-content').innerHTML = html;
+}
+
+let _currentShopList = null, _currentShopTitle = '', _currentShopPortions = 1;
+function toggleShopItem(el, cat, idx) {
+  el.classList.toggle('checked');
+  const parentItem = el.parentElement;
+  parentItem.classList.toggle('shop-checked-item');
+  el.textContent = el.classList.contains('checked') ? '✓' : '';
+}
+
+// ═══════════════════════════════════════════
+// VERLAUF
+// ═══════════════════════════════════════════
+let selectedForShopping = new Set();
+
+async function renderVerlauf() {
+  const entries = await dbGetAll();
+  const el = document.getElementById('verlauf-content');
+
+  if (entries.length === 0) {
+    el.innerHTML = `<div class="empty-state"><div style="font-size:34px;margin-bottom:12px">◈</div>Noch keine Rezepte gespeichert.<br>Erstelle dein erstes Rezept!</div>`;
+    return;
+  }
+
+  // Group by date
+  const p = getProfile();
+  const cal = calcTDEE(p);
+  const todayStr = new Date().toDateString();
+
+  // Day summaries
+  const byDay = {};
+  entries.forEach(e => {
+    const ds = new Date(e.date).toDateString();
+    if (!byDay[ds]) byDay[ds] = [];
+    byDay[ds].push(e);
+  });
+
+  let html = '';
+
+  // Multi-select shopping button
+  html += `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+    <div class="section-title" style="margin:0;">Verlauf</div>
+    <button class="btn btn-sm btn-amber" onclick="buildMultiShopping()" id="multi-shop-btn" style="display:none;">🛒 Einkaufsliste erstellen</button>
+  </div>`;
+
+  // Show today's summary if exists
+  if (byDay[todayStr] && cal) {
+    const todayKcal = byDay[todayStr].reduce((s,e)=>s+(e.kcal||0),0);
+    const pct = Math.min(100,Math.round(todayKcal/cal.target*100));
+    const over = todayKcal > cal.target;
+    html += `<div class="weekly-item" style="margin-bottom:14px;">
+      <strong>Heute</strong> · ${todayKcal} / ${cal.target} kcal
+      <div class="day-prog-bar" style="margin-top:6px;"><div class="day-prog-fill${over?' day-prog-over':''}" style="width:${pct}%"></div></div>
+    </div>`;
+  }
+
+  // Recipe list (max 20 shown, all kept)
+  const shown = entries.slice().reverse();
+  html += shown.slice(0,20).map(e => {
+    const d = new Date(e.date).toLocaleDateString('de-DE',{weekday:'short',day:'numeric',month:'short'});
+    const stars = [1,2,3,4,5].map(i =>
+      `<span class="star-sm${e.rating>=i?' active':''}" onclick="rateEntry(event,${e.id},${i})">★</span>`
+    ).join('');
+    return `<div class="history-item" onclick="openEntryModal(${e.id})">
+      <div class="history-item-head">
+        <div>
+          <div class="history-item-title">${e.title||'Rezept'}</div>
+          <div class="history-item-meta">${d} · ${e._meal||''} · ${e.kcal||0} kcal · ${e.portions||1} Portion${e.portions>1?'en':''}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;" onclick="event.stopPropagation()">
+          <div class="history-item-check${selectedForShopping.has(e.id)?' checked':''}" onclick="toggleSelectForShopping(${e.id},this)" title="Zur Einkaufsliste"></div>
+          <button onclick="event.stopPropagation();deleteEntry(${e.id})" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:2px 4px;border-radius:4px;" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--text3)'">🗑</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px;">
+        <div class="stars-sm">${stars}</div>
+        <div style="display:flex;gap:5px;">${[e.protein_g,e.carb_g,e.fat_g].filter(Boolean).length ? `<span class="tag tag-blue" style="font-size:10px;">P:${e.protein_g}g</span><span class="tag tag-amber" style="font-size:10px;">K:${e.carb_g}g</span>` : ''}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  el.innerHTML = html;
+}
+
+function toggleSelectForShopping(id, el) {
+  if (selectedForShopping.has(id)) {
+    selectedForShopping.delete(id);
+    el.classList.remove('checked');
+    el.textContent = '';
+  } else {
+    selectedForShopping.add(id);
+    el.classList.add('checked');
+    el.textContent = '✓';
+  }
+  document.getElementById('multi-shop-btn').style.display = selectedForShopping.size > 0 ? 'flex' : 'none';
+}
+
+async function buildMultiShopping() {
+  if (selectedForShopping.size === 0) return;
+  const entries = await dbGetAll();
+  const selected = entries.filter(e => selectedForShopping.has(e.id));
+
+  // Merge shopping lists
+  const merged = {};
+  selected.forEach(e => {
+    const list = e.shoppingList || {};
+    for (const [cat, items] of Object.entries(list)) {
+      if (!merged[cat]) merged[cat] = [];
+      items.forEach(item => {
+        const name = typeof item === 'string' ? item : item.name;
+        merged[cat].push({ name: `${name} (${e.title})`, done: false });
+      });
+    }
+  });
+
+  renderShoppingContent(merged, `${selected.length} Rezepte`, selected.reduce((s,e)=>s+(e.portions||1),0));
+  document.getElementById('shop-modal').classList.add('open');
+}
+
+async function rateEntry(event, id, stars) {
+  event.stopPropagation();
+  const entries = await dbGetAll();
+  const entry = entries.find(e => e.id === id);
+  if (!entry) return;
+  entry.rating = stars;
+  await dbUpdate(entry);
+  renderVerlauf();
+}
+
+async function openEntryModal(id) {
+  const entries = await dbGetAll();
+  const e = entries.find(en => en.id === id);
+  if (!e) return;
+  const d = new Date(e.date).toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const stars = [1,2,3,4,5].map(i=>`<span class="star${e.rating>=i?' active':''}" onclick="rateFromModal(${e.id},${i})">★</span>`).join('');
+
+  const ingRows = (e.ingredients||[]).map(ing=>
+    `<div class="ingredient-row"><div><div class="ingredient-name">${ing.name}</div><div class="ingredient-kcal">${ing.protein_g}g P · ${ing.carb_g}g K · ${ing.fat_g}g F</div></div><div style="text-align:right"><div class="ingredient-amount">${ing.amount}</div><div class="ingredient-kcal">${ing.kcal} kcal</div></div></div>`
+  ).join('');
+  const stepsHtml = (e.steps||[]).map((s,i)=>
+    `<div style="display:flex;gap:10px;margin-bottom:10px;"><div style="width:22px;height:22px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:11px;color:var(--green);flex-shrink:0;margin-top:1px;">${i+1}</div><div style="font-size:14px;color:var(--text2);line-height:1.6;">${s}</div></div>`
+  ).join('');
+
+  document.getElementById('modal-recipe-content').innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+      <div style="font-family:var(--serif);font-size:20px;color:var(--text);line-height:1.2;flex:1;">${e.title}</div>
+      <span class="tag tag-teal" style="flex-shrink:0;margin-left:10px;">${e._meal||''}</span>
+    </div>
+    <div style="font-size:12px;color:var(--text3);margin-bottom:10px;">${d}</div>
+    <div style="font-size:13px;color:var(--text2);margin-bottom:12px;line-height:1.6;">${e.description||''}</div>
+    <div style="margin-bottom:12px;"><div style="font-size:11px;color:var(--text3);margin-bottom:6px;">Bewertung</div><div class="stars">${stars}</div></div>
+    <div class="nutrient-grid">
+      <div class="nutrient-cell" style="background:var(--surface2);"><div class="nutrient-val" style="color:var(--green)">${e.kcal}</div><div class="nutrient-label">kcal</div></div>
+      <div class="nutrient-cell prot"><div class="nutrient-val">${e.protein_g}g</div><div class="nutrient-label">Protein</div></div>
+      <div class="nutrient-cell carb"><div class="nutrient-val">${e.carb_g}g</div><div class="nutrient-label">Carbs</div></div>
+      <div class="nutrient-cell fat"><div class="nutrient-val">${e.fat_g}g</div><div class="nutrient-label">Fett</div></div>
+    </div>
+    <div class="cost-box"><div class="cost-label">Kosten / Portion</div><div class="cost-val">~ ${(e.cost_eur||0).toFixed(2)} €</div></div>
+    <div class="card"><div class="card-title">Zutaten</div>${ingRows}</div>
+    <div class="card"><div class="card-title">Zubereitung</div>${stepsHtml}</div>
+    ${e.shoppingList ? `<button class="btn btn-secondary" style="margin-top:4px;" onclick="showShoppingModal(${JSON.stringify(e.shoppingList).replace(/"/g,'&quot;')},'${e.title}',${e.portions||1})">🛒 Einkaufsliste anzeigen</button>` : ''}
+    <button class="btn btn-secondary" style="margin-top:8px;color:var(--red);border-color:rgba(248,113,113,0.3)" onclick="deleteFromModal(${e.id})">Eintrag löschen</button>
+  `;
+  document.getElementById('recipe-modal').classList.add('open');
+}
+async function rateFromModal(id, stars) {
+  const entries = await dbGetAll();
+  const entry = entries.find(e=>e.id===id);
+  if(!entry) return;
+  entry.rating=stars;
+  await dbUpdate(entry);
+  showToast('Bewertung gespeichert ✓');
+  renderVerlauf();
+}
+async function deleteEntry(id) {
+  if(!confirm('Rezept löschen?')) return;
+  await dbDelete(id);
+  selectedForShopping.delete(id);
+  showToast('Gelöscht');
+  renderVerlauf();
+}
+async function deleteFromModal(id) {
+  if(!confirm('Rezept löschen?')) return;
+  await dbDelete(id);
+  closeModalDirect('recipe-modal');
+  showToast('Gelöscht');
+  renderVerlauf();
+}
+
+// ═══════════════════════════════════════════
+// PROFIL
+// ═══════════════════════════════════════════
+function renderProfil() {
+  const p = getProfile();
+  if (p.age) document.getElementById('p-age').value = p.age;
+  if (p.height) document.getElementById('p-height').value = p.height;
+  if (p.weight) document.getElementById('p-weight').value = p.weight;
+  if (p.sport !== undefined) {
+    document.getElementById('p-sport').value = p.sport;
+    updateSportDisplay();
+  }
+  if (p.sex) selectSex(p.sex, true);
+  if (p.goal) {
+    selectedGoal = p.goal;
+    document.querySelectorAll('.goal-card').forEach(c => {
+      c.classList.toggle('active', c.dataset.goal === p.goal);
+    });
+  }
+  selectedStyle = p.style || '';
+  renderStyleList();
+  renderLikeTags();
+  renderDislikeTags();
+  updateTDEECard();
+}
+
+function renderStyleList() {
+  const list = document.getElementById('style-list');
+  list.innerHTML = STYLES.map(s => {
+    const isRec = selectedGoal && s.goals.includes(selectedGoal);
+    const isActive = s.id === selectedStyle;
+    return `<div class="style-card${isActive?' active':''}${isRec?' recommended':''}" onclick="selectStyle('${s.id}',this)">
+      ${isRec ? `<div class="style-rec-badge">⭐ Empfohlen für "${selectedGoal}"</div>` : ''}
+      <div class="style-name">${s.name}</div>
+      <div class="style-macro">${s.macro}</div>
+      <div class="style-desc">${s.desc}</div>
+    </div>`;
+  }).join('');
+}
+
+function selectGoal(el) {
+  document.querySelectorAll('.goal-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedGoal = el.dataset.goal;
+  renderStyleList();
+  updateTDEECard();
+}
+
+function selectStyle(id, el) {
+  document.querySelectorAll('.style-card').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+  selectedStyle = id;
+}
+
+function selectSex(sex, quiet=false) {
+  selectedSex = sex;
+  const m = document.getElementById('sex-m');
+  const f = document.getElementById('sex-f');
+  m.classList.toggle('active', sex==='m');
+  f.classList.toggle('active', sex==='w');
+  if (!quiet) updateTDEECard();
+}
+
+function updateSportDisplay() {
+  const v = document.getElementById('p-sport').value;
+  document.getElementById('sport-display').textContent = v+'×';
+  const hints = ['Sitzende Tätigkeit','Sehr wenig Bewegung','Leicht aktiv','Moderat aktiv','Aktiv','Sehr aktiv','Intensiv aktiv','Athleten-Level'];
+  document.getElementById('sport-hint').textContent = hints[+v]||'';
+  updateTDEECard();
+}
+
+function updateTDEECard() {
+  const p = buildCurrentProfile();
+  const result = calcTDEE(p);
+  const card = document.getElementById('tdee-card');
+  if (!result) { card.style.display='none'; return; }
+  card.style.display='block';
+  document.getElementById('tdee-display').textContent = result.target;
+  const adj = result.target - result.tdee;
+  document.getElementById('tdee-breakdown').innerHTML =
+    `BMR: ${result.bmr} kcal<br>TDEE: ${result.tdee} kcal<br>Ziel-Anpassung: ${adj>=0?'+':''}${adj} kcal`;
+}
+
+function buildCurrentProfile() {
+  return {
+    age: document.getElementById('p-age').value,
+    height: document.getElementById('p-height').value,
+    weight: document.getElementById('p-weight').value,
+    sex: selectedSex,
+    sport: document.getElementById('p-sport').value,
+    goal: selectedGoal,
+    style: selectedStyle
+  };
+}
+
+function saveProfile() {
+  const p = buildCurrentProfile();
+  if (!p.age || !p.height || !p.weight) { showToast('Bitte Alter, Größe und Gewicht eingeben'); return; }
+  if (!p.sex) { showToast('Bitte Geschlecht wählen'); return; }
+  if (!p.goal) { showToast('Bitte Ernährungsziel wählen'); return; }
+  if (!p.style) { showToast('Bitte Ernährungsstil wählen'); return; }
+  localStorage.setItem('nl_profile', JSON.stringify(p));
+  showToast('Profil gespeichert ✓');
+  updateTDEECard();
+}
+
+// ─── LIKES / DISLIKES ─────────────────────
+function renderLikeTags() {
+  const tags = getLikes();
+  document.getElementById('like-tags').innerHTML = tags.map(t =>
+    `<span class="like-tag">${t} <span class="rm" onclick="removeLike('${t}')">✕</span></span>`
+  ).join('');
+}
+function renderDislikeTags() {
+  const tags = getDislikes();
+  document.getElementById('dislike-tags').innerHTML = tags.map(t =>
+    `<span class="like-tag dislike-tag">${t} <span class="rm" onclick="removeDislike('${t}')">✕</span></span>`
+  ).join('');
+}
+function removeLike(t) {
+  const l = getLikes().filter(x=>x!==t);
+  localStorage.setItem('nl_likes', JSON.stringify(l));
+  renderLikeTags();
+}
+function removeDislike(t) {
+  const l = getDislikes().filter(x=>x!==t);
+  localStorage.setItem('nl_dislikes', JSON.stringify(l));
+  renderDislikeTags();
+}
+
+async function saveLikes() {
+  const text = document.getElementById('like-text').value.trim();
+  if (!text) return;
+  const extracted = await extractFoodItems(text);
+  const current = getLikes();
+  const merged = [...new Set([...current, ...extracted])];
+  localStorage.setItem('nl_likes', JSON.stringify(merged));
+  document.getElementById('like-text').value = '';
+  renderLikeTags();
+  showToast(`${extracted.length} Lebensmittel hinzugefügt`);
+}
+
+async function saveDislikes() {
+  const text = document.getElementById('dislike-text').value.trim();
+  if (!text) return;
+  const extracted = await extractFoodItems(text);
+  const current = getDislikes();
+  const merged = [...new Set([...current, ...extracted])];
+  localStorage.setItem('nl_dislikes', JSON.stringify(merged));
+  document.getElementById('dislike-text').value = '';
+  renderDislikeTags();
+  showToast(`${extracted.length} Lebensmittel hinzugefügt`);
+}
+
+async function extractFoodItems(text) {
+  const key = localStorage.getItem('nl_openai');
+  if (!key) return [text];
+  try {
+    const res = await fetch(`${PROXY}?target=openai-chat`, {
+      method:'POST',
+      headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
+      body: JSON.stringify({
+        model:'gpt-4o-mini',
+        messages:[{
+          role:'system',
+          content:'Extrahiere alle genannten Lebensmittel, Zutaten oder Gerichte aus dem Text. Antworte NUR als JSON-Array von Strings, ohne Markdown. Beispiel: ["Brokkoli","Hähnchen","Pasta"]'
+        },{role:'user',content:text}],
+        max_tokens:200, temperature:0.2
+      })
+    });
+    const data = await res.json();
+    const raw = data.choices[0].message.content.trim();
+    return JSON.parse(raw.replace(/```json|```/g,'').trim());
+  } catch { return [text]; }
+}
+
+// ─── VOICE INPUT ──────────────────────────
+let voiceTarget = null;
+let voiceMR = null;
+let voiceChunks = [];
+
+async function toggleVoice(target) {
+  if (voiceTarget === target && voiceMR) {
+    voiceMR.stop();
+    return;
+  }
+  voiceTarget = target;
+  const btnId = target === 'like' ? 'like-mic' : 'dislike-mic';
+  const btn = document.getElementById(btnId);
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    voiceChunks = [];
+    voiceMR = new MediaRecorder(stream);
+    voiceMR.ondataavailable = e => voiceChunks.push(e.data);
+    voiceMR.onstop = async () => {
+      stream.getTracks().forEach(t=>t.stop());
+      btn.classList.remove('recording');
+      btn.textContent = '🎙';
+      const blob = new Blob(voiceChunks, {type:'audio/webm'});
+      const text = await transcribeAudio(blob);
+      const inputId = target==='like' ? 'like-text' : 'dislike-text';
+      document.getElementById(inputId).value = text;
+      voiceMR = null; voiceTarget = null;
+    };
+    voiceMR.start();
+    btn.classList.add('recording');
+    btn.textContent = '⏹';
+  } catch(e) { showToast('Mikrofon-Zugriff verweigert'); }
+}
+
+async function transcribeAudio(blob) {
+  const key = localStorage.getItem('nl_openai');
+  if (!key) return '';
+  const fd = new FormData();
+  fd.append('file', blob, 'audio.webm');
+  fd.append('model', 'whisper-1');
+  fd.append('language', 'de');
+  try {
+    const res = await fetch(`${PROXY}?target=openai-whisper`, {
+      method:'POST', headers:{'Authorization':`Bearer ${key}`}, body:fd
+    });
+    const data = await res.json();
+    return data.text || '';
+  } catch { return ''; }
+}
+
+// ═══════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════
+async function renderEinstellungen() {
+  const key = localStorage.getItem('nl_openai');
+  document.getElementById('s-openai').textContent = key ? 'sk-···'+key.slice(-4) : 'nicht gesetzt';
+  const entries = await dbGetAll();
+  document.getElementById('s-count').textContent = entries.length;
+  const last = localStorage.getItem('nl_last_backup');
+  document.getElementById('s-lastbackup').textContent = last
+    ? new Date(last).toLocaleDateString('de-DE',{day:'numeric',month:'long',year:'numeric'})
+    : 'Noch keins';
+}
+
+async function exportBackup() {
+  const entries = await dbGetAll();
+  const payload = {
+    app:'nutrilog', version:1,
+    exported_at: new Date().toISOString(),
+    profile: getProfile(),
+    likes: getLikes(),
+    dislikes: getDislikes(),
+    entries
+  };
+  const blob = new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`nutrilog-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  localStorage.setItem('nl_last_backup', new Date().toISOString());
+  showToast(`${entries.length} Einträge exportiert ✓`);
+  renderEinstellungen();
+}
+
+async function importBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  try {
+    const payload = JSON.parse(await file.text());
+    if (payload.app !== 'nutrilog') { showToast('Ungültige Backup-Datei'); return; }
+    if (payload.profile) localStorage.setItem('nl_profile', JSON.stringify(payload.profile));
+    if (payload.likes) localStorage.setItem('nl_likes', JSON.stringify(payload.likes));
+    if (payload.dislikes) localStorage.setItem('nl_dislikes', JSON.stringify(payload.dislikes));
+    const existing = await dbGetAll();
+    const existingKeys = new Set(existing.map(e => e.date+'|'+(e.title||'').slice(0,30)));
+    let added = 0;
+    for (const e of (payload.entries||[])) {
+      const key2 = e.date+'|'+(e.title||'').slice(0,30);
+      if (!existingKeys.has(key2)) { const {id,...rest}=e; await dbAdd(rest); added++; }
+    }
+    showToast(`${added} Rezepte importiert ✓`);
+    renderEinstellungen();
+    event.target.value='';
+  } catch(e) { showToast('Fehler: ' + e.message); }
+}
+
+function saveKey() {
+  const k = document.getElementById('key-openai').value.trim();
+  if(!k) { showToast('Bitte Key eingeben'); return; }
+  localStorage.setItem('nl_openai', k);
+  showToast('Key gespeichert ✓');
+  renderRezeptPage();
+}
+function resetKey() {
+  localStorage.removeItem('nl_openai');
+  showPage('rezept', document.querySelector('.bnav-item'));
+}
+async function clearAllData() {
+  if(!confirm('Alle Daten wirklich löschen?')) return;
+  await dbClear();
+  localStorage.removeItem('nl_profile');
+  localStorage.removeItem('nl_likes');
+  localStorage.removeItem('nl_dislikes');
+  showToast('Alle Daten gelöscht');
+  renderEinstellungen();
+}
+
+// ═══════════════════════════════════════════
+// MODALS & TOAST
+// ═══════════════════════════════════════════
+function closeModal(id, e) {
+  if (e.target === document.getElementById(id)) {
+    document.getElementById(id).classList.remove('open');
+  }
+}
+function closeModalDirect(id) {
+  document.getElementById(id||'recipe-modal').classList.remove('open');
+}
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════
+async function init() {
+  await openDB();
+  document.getElementById('nav-date').textContent = new Date().toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'});
+  renderRezeptPage();
+}
+init();
+</script>
+</body>
+</html>
