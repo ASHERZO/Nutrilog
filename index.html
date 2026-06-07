@@ -633,8 +633,8 @@ function calcTDEE(p) {
   const adjustments = {
     'Gewicht reduzieren': -400,
     'Gewicht zunehmen': +350,
-    'Muskelaufbau Lean': +200,
-    'Muskelaufbau Bulk': +400,
+    'Muskelaufbau Lean': -150,  // leichtes Defizit: Muskeln erhalten, Fett abbauen
+    'Muskelaufbau Bulk': +300,  // moderater Überschuss: Muskel- und Masseaufbau
     'Ausgewogen': 0,
     'Sport Performance': +100
   };
@@ -834,6 +834,11 @@ async function generateRecipe(feedbackContext = '') {
     const likes = getLikes();
     const dislikes = getDislikes();
 
+    // Letzte 5 Rezepttitel für Anti-Wiederholungs-Regel
+    const recentTitles = allEntries
+      .slice().reverse().slice(0, 5)
+      .map(e => e.title).filter(Boolean);
+
     const system = `Du bist ein professioneller Ernährungscoach und Koch-Assistent. Erstelle ein einzelnes, leckeres und gesundes Rezept.
 
 NUTZERPROFIL:
@@ -847,7 +852,10 @@ NUTZERPROFIL:
 - Kalorienziel: ${kcal} kcal
 - Küchenstil: ${cuisine}
 ${ratedContext ? `- Lernfeedback letzte Rezepte: ${ratedContext}` : ''}
-${feedbackContext ? `- Feedback zum letzten Vorschlag (bitte anders machen): ${feedbackContext}` : ''}
+${feedbackContext ? `- Feedback zum letzten Vorschlag (bitte DEUTLICH anders machen — komplett andere Hauptzutaten und Küchenstil): ${feedbackContext}` : ''}
+${recentTitles.length ? `- DIESE REZEPTE WURDEN ZULETZT VORGESCHLAGEN — STRIKTE REGEL: Nicht wiederholen, keine ähnlichen Varianten, andere Hauptzutaten wählen: ${recentTitles.join(' | ')}` : ''}
+
+DIVERSITÄTS-PFLICHT: Wähle bewusst andere Hauptzutaten, Zubereitungsmethoden und Küchenstile als die zuletzt genannten Rezepte. Hähnchenbrust und Quinoa nur verwenden wenn keine sinnvolle Alternative existiert.
 
 Antworte NUR als valides JSON ohne Markdown:
 {
@@ -877,7 +885,7 @@ Antworte NUR als valides JSON ohne Markdown:
     const res = await fetch(`${PROXY}?target=openai-chat`, {
       method:'POST',
       headers:{'Authorization':`Bearer ${key}`,'Content-Type':'application/json'},
-      body: JSON.stringify({ model:'gpt-4o-mini', messages:[{role:'system',content:system}], max_tokens:900, temperature:0.8 })
+      body: JSON.stringify({ model:'gpt-4o-mini', messages:[{role:'system',content:system}], max_tokens:900, temperature: feedbackContext ? 1.0 : 0.9 })
     });
     if (!res.ok) throw new Error('OpenAI Fehler: ' + res.status);
     const data = await res.json();
